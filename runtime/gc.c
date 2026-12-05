@@ -361,8 +361,8 @@ void scan_and_fix_region_roots (memory_chunk *old_heap) {
     if ((extra_roots.roots[i] >= (void **)__gc_stack_top
          && extra_roots.roots[i] < (void **)__gc_stack_bottom)
 #ifdef LAMA_ENV
-        || (extra_roots.roots[i] <= (void **)&__stop_custom_data
-            && extra_roots.roots[i] >= (void **)&__start_custom_data)
+        || (extra_roots.roots[i] <= (void **)__stop_custom_data
+            && extra_roots.roots[i] >= (void **)__start_custom_data)
 #endif
     ) {
 #ifdef DEBUG_VERSION
@@ -377,15 +377,15 @@ void scan_and_fix_region_roots (memory_chunk *old_heap) {
 #  endif
       }
 #  ifdef LAMA_ENV
-      else if ((extra_roots.roots[i] <= (void *)&__stop_custom_data
-                && extra_roots.roots[i] >= (void *)&__start_custom_data)) {
+      else if ((extra_roots.roots[i] <= (void *)__stop_custom_data
+                && extra_roots.roots[i] >= (void *)__start_custom_data)) {
         fprintf(
             stderr,
             "|\tskip extra root: %p (%p), since it points to Lama's static area stop=%p start=%p\n",
             extra_roots.roots[i],
             (void *)ptr_value,
-            (void *)&__stop_custom_data,
-            (void *)&__start_custom_data);
+            (void *)__stop_custom_data,
+            (void *)__start_custom_data);
         exit(1);
       }
 #  endif
@@ -466,8 +466,8 @@ void update_references (memory_chunk *old_heap) {
   scan_and_fix_region_roots(old_heap);
 
 #ifdef LAMA_ENV
-  assert((void *)&__stop_custom_data >= (void *)&__start_custom_data);
-  scan_and_fix_region(old_heap, (void *)&__start_custom_data, (void *)&__stop_custom_data);
+  assert((void *)__stop_custom_data >= (void *)__start_custom_data);
+  scan_and_fix_region(old_heap, (void *)__start_custom_data, (void *)__stop_custom_data);
 #endif
 #if defined(DEBUG_VERSION) && defined(DEBUG_PRINT)
   fprintf(stderr, "GC update_references finished\n");
@@ -563,7 +563,7 @@ void scan_extra_roots (void) {
 #ifdef LAMA_ENV
 void scan_global_area (void) {
   // __start_custom_data is pointing to beginning of global area, thus all dereferencings are safe
-  for (size_t *ptr = (size_t *)&__start_custom_data; ptr < (size_t *)&__stop_custom_data; ++ptr) {
+  for (size_t *ptr = (size_t *)__start_custom_data; ptr < (size_t *)__stop_custom_data; ++ptr) {
     mark(*(void **)ptr);
   }
 }
